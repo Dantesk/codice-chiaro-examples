@@ -4,6 +4,7 @@ Full source code of the examples from Codice Chiaro (@codicechiaro) posts and ar
 
 | Date | Example | Track | Read |
 |---|---|---|---|
+| 2026-12-01 | [The VM Held, the Policy Didn't](./2026-12-01-docker-sandboxes-credential-binding/) | AI & security | — |
 | 2026-12-01 | [Your AGENTS.md Is Executable Code](./2026-12-01-audit-agent-config-files/) | AI & security | — |
 | 2026-12-01 | [2026-12-01-agenti-ai-mai-tutti-e-tre-insieme](./2026-12-01-agenti-ai-mai-tutti-e-tre-insieme/) | AI & security | — |
 
