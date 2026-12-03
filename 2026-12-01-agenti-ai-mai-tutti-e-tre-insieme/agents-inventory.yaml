@@ -1,0 +1,38 @@
+# AI agent inventory based on Meta's "Agents Rule of Two"
+# A = untrusted_input   -> processes untrusted content (emails, web pages, tickets, external files)
+# B = sensitive_access  -> accesses private data or sensitive systems (CRM, DB, secrets)
+# C = external_action   -> changes state or communicates externally (sends emails, calls APIs, deploys)
+#
+# Rule: within a single session, an agent should not have A, B and C at the same time.
+# If all three are needed, document the mitigations and require human confirmation.
+
+agents:
+  - name: email-triage
+    owner: team-sales            # who is responsible for the agent
+    untrusted_input: true        # reads incoming emails from anyone
+    sensitive_access: true       # queries the CRM
+    external_action: true        # can send messages
+    mitigations:
+      human_approval_for_irreversible: false
+      egress_allowlist: false
+    notes: "Typical case that needs a redesign: separate reading from sending"
+
+  - name: email-summarizer
+    owner: team-sales
+    untrusted_input: true        # reads the emails
+    sensitive_access: false      # does NOT see the CRM
+    external_action: false       # only produces an internal summary
+    mitigations:
+      human_approval_for_irreversible: false
+      egress_allowlist: true
+    notes: "First half of the split task: reads and summarizes"
+
+  - name: crm-responder
+    owner: team-sales
+    untrusted_input: false       # receives only the structured summary and the user's request
+    sensitive_access: true
+    external_action: true
+    mitigations:
+      human_approval_for_irreversible: true
+      egress_allowlist: true
+    notes: "Second half: takes action, but never sees raw external input"
