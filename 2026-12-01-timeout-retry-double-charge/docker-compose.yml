@@ -1,0 +1,16 @@
+# PostgreSQL for local development and testing only.
+# The password is a local placeholder: in real environments, use a secret manager.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments_local_only
+      POSTGRES_DB: payments
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments -d payments"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
