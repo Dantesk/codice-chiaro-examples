@@ -1,6 +1,6 @@
 # The VM Held, the Policy Didn't
 
-Track: **AI & security** · 2026-12-01
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/la-vm-ha-retto-la-policy-no/)
 
 ## Checking the Docker Sandboxes (sbx) version
 
