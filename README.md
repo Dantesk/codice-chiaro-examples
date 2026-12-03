@@ -1,0 +1,12 @@
+# Codice Chiaro — examples
+
+Full source code of the examples from Codice Chiaro (@codicechiaro) posts and articles: every folder is a working example with its own README.
+
+| Date | Example | Track | Read |
+|---|---|---|---|
+| 2026-12-01 | [Your AGENTS.md Is Executable Code](./2026-12-01-audit-agent-config-files/) | AI & security | — |
+| 2026-12-01 | [2026-12-01-agenti-ai-mai-tutti-e-tre-insieme](./2026-12-01-agenti-ai-mai-tutti-e-tre-insieme/) | AI & security | — |
+
+> **Educational examples.** Each one explains a concept: read it, adapt it and test it in an isolated environment before
+> using anything similar in production. Provided "as is", without warranties (MIT license). Defensive use only: never use
+> them against systems you do not own or are not authorized to test.
