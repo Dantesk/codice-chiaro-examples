@@ -1,0 +1,34 @@
+# .github/dependabot.yml
+# Goal: avoid adopting a Python dependency right after it is published.
+# Many malicious packages are detected and quarantined
+# within a few hours or days: a waiting period reduces exposure.
+version: 2
+updates:
+  - package-ecosystem: "pip"        # also covers projects managed with requirements/pyproject
+    directory: "/"                   # folder containing the dependency manifests
+    schedule:
+      interval: "weekly"
+
+    # Cooldown: Dependabot proposes a new version only N days
+    # after it was published. The agent-framework incident involved a patch
+    # release (1.26.0 -> 1.26.1): that is why patches have a waiting period too.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 7
+
+    # Explicitly exclude the known compromised versions.
+    ignore:
+      - dependency-name: "agent-framework"
+        versions: ["1.26.1", "1.26.2"]
+
+    # Group updates to reduce noise during review.
+    groups:
+      python-deps:
+        patterns:
+          - "*"
+
+    labels:
+      - "dependencies"
+      - "supply-chain-review"       # label for manual review
