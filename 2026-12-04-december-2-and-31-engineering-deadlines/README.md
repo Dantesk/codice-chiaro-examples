@@ -1,6 +1,6 @@
 # December 2 and 31: Engineering Deadlines
 
-Track: **AI & security** · 2026-12-04
+Track: **AI & security** · 2026-12-04 · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7534931400718966784/)
 
 ## CI check for machine-readable marking (art. 50(2))
 
