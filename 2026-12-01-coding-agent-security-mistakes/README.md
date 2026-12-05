@@ -1,6 +1,6 @@
 # 5 Mistakes That Make Your Coding Agent Hackable
 
-Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/5-errori-che-rendono-hackerabile-il-tuo-coding-agent/)
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/5-errori-che-rendono-hackerabile-il-tuo-coding-agent/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7534881966832406529/)
 
 ## Local audit of an AI coding agent setup (5 checks)
 
