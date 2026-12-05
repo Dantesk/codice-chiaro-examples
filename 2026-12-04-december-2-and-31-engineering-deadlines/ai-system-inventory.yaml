@@ -1,0 +1,100 @@
+# ai-system-inventory.yaml
+#
+# Engineering inventory of AI systems for the EU AI Act
+# (Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744).
+#
+# Goals:
+#   1. Track how synthetic outputs are marked in a machine-readable way (art. 50(2)).
+#   2. Flag systems that MAY fall under Annex III (high-risk) so that legal and
+#      compliance can review them well before the 2 December 2027 application date.
+#
+# This file is an engineering screening aid, NOT a legal classification.
+# Final classification follows art. 6 and the Commission guidelines.
+
+schema_version: 1
+last_reviewed: "2026-12-04"
+inventory_owner: "platform-team@example.com"   # placeholder
+
+# Reference list of Annex III areas (points 1-8). Use these ids below.
+annex_iii_areas:
+  - biometrics
+  - critical_infrastructure
+  - education_vocational_training
+  - employment_workers_management
+  - essential_services_access          # private and public essential services, credit, insurance
+  - law_enforcement
+  - migration_asylum_border_control
+  - justice_democratic_processes
+
+# Allowed values
+enums:
+  role: [provider, deployer]
+  marking_method: [c2pa_manifest, iptc_metadata, invisible_watermark, api_metadata, none]
+  screening_status: [not_candidate, needs_legal_review, high_risk_confirmed]
+
+systems:
+  - id: support-assistant
+    name: "Customer support assistant"
+    technical_owner: "team-support-eng"
+    business_owner: "customer-care"
+    role: deployer
+    model: "<vendor>/<model-id>"           # placeholder
+    placed_on_market: "2025-03-01"
+    generates_synthetic_content: true
+    art_50_2_marking:
+      applies: true
+      methods: [api_metadata]
+      verified_in_ci: false                # TODO: add an automated check
+      notes: "Text replies; confirm with the model provider which marking is applied upstream."
+    annex_iii_screening:
+      candidate_areas: []
+      profiles_natural_persons: false
+      status: not_candidate
+      rationale: "Answers product questions; no decisions about individuals."
+    data_categories: [product_docs, support_tickets]
+    last_reviewed: "2026-12-04"
+
+  - id: image-generator
+    name: "Marketing image generator"
+    technical_owner: "team-creative-tools"
+    business_owner: "marketing"
+    role: provider
+    model: "<vendor>/<image-model-id>"     # placeholder
+    placed_on_market: "2026-05-10"         # before 2 August 2026
+    generates_synthetic_content: true
+    art_50_2_marking:
+      applies: true
+      methods: [c2pa_manifest, iptc_metadata]
+      verified_in_ci: true                 # e.g. check_ai_marking.py in the release pipeline
+      notes: "Applies to all exported formats, including thumbnails."
+    annex_iii_screening:
+      candidate_areas: []
+      profiles_natural_persons: false
+      status: not_candidate
+      rationale: "Creative content generation only."
+    data_categories: [brand_assets]
+    last_reviewed: "2026-12-04"
+
+  - id: cv-ranking
+    name: "CV pre-screening and ranking"
+    technical_owner: "team-hr-platform"
+    business_owner: "human-resources"
+    role: deployer
+    model: "<vendor>/<model-id>"           # placeholder
+    placed_on_market: "2026-01-20"
+    generates_synthetic_content: false
+    art_50_2_marking:
+      applies: false
+      methods: [none]
+      verified_in_ci: false
+      notes: "Outputs are scores, not synthetic media."
+    annex_iii_screening:
+      candidate_areas: [employment_workers_management]
+      # Systems that profile natural persons are always considered high-risk
+      # when they fall under an Annex III area (art. 6(3), last subparagraph).
+      profiles_natural_persons: true
+      status: needs_legal_review
+      rationale: "Ranks job applicants; likely Annex III point 4."
+      review_due: "2027-03-31"
+    data_categories: [cv_data, candidate_contact_data]
+    last_reviewed: "2026-12-04"

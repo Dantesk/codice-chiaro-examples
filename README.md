@@ -4,6 +4,7 @@ Full source code of the examples from Codice Chiaro (@codicechiaro) posts and ar
 
 | Date | Example | Track | Read |
 |---|---|---|---|
+| 2026-12-04 | [December 2 and 31: Engineering Deadlines](./2026-12-04-december-2-and-31-engineering-deadlines/) | AI & security | — |
 | 2026-12-01 | [Timeout + retry = double charge](./2026-12-01-timeout-retry-double-charge/) | Coding & architecture | [Article](https://dantesk.github.io/codice-chiaro/en/p/timeout-retry-doppio-addebito/) |
 | 2026-12-01 | [A .pth File That Steals Credentials](./2026-12-01-audit-agent-framework-pth-lockfiles/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/un-file-pth-che-ruba-credenziali/) |
 | 2026-12-01 | [The VM Held, the Policy Didn't](./2026-12-01-docker-sandboxes-credential-binding/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/la-vm-ha-retto-la-policy-no/) |
