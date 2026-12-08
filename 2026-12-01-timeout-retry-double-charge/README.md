@@ -1,6 +1,6 @@
 # Idempotency keys for a payment API (Fastify + PostgreSQL)
 
-[Read the article](https://dantesk.github.io/codice-chiaro/en/p/timeout-retry-doppio-addebito/)
+[Read the article](https://dantesk.github.io/codice-chiaro/en/p/timeout-retry-doppio-addebito/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7536019253846798351/)
 
 ## Scenario (simulated)
 
