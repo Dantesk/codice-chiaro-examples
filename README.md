@@ -10,7 +10,7 @@ Full source code of the examples from Codice Chiaro (@codicechiaro) posts and ar
 | 2026-12-01 | [The VM held. The keys didn't.](./2026-12-01-docker-sandboxes-credential-binding/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/la-vm-ha-retto-la-policy-no/) |
 | 2026-12-01 | [Your AGENTS.md Is Executable Code](./2026-12-01-audit-agent-config-files/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/il-tuo-agents-md-e-codice-eseguibile/) |
 | 2026-12-01 | [5 Mistakes That Make Your Coding Agent Hackable](./2026-12-01-coding-agent-security-mistakes/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/5-errori-che-rendono-hackerabile-il-tuo-coding-agent/) |
-| 2026-12-01 | [AI Agents: Never All Three at Once](./2026-12-01-ai-agents-never-all-three-at-once/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/agenti-ai-mai-tutti-e-tre-insieme/) |
+| 2026-12-01 | [12 defenses bypassed. So what?](./2026-12-01-ai-agents-never-all-three-at-once/) | AI & security | [Article](https://dantesk.github.io/codice-chiaro/en/p/agenti-ai-mai-tutti-e-tre-insieme/) |
 
 > **Educational examples.** Each one explains a concept: read it, adapt it and test it in an isolated environment before
 > using anything similar in production. Provided "as is", without warranties (MIT license). Defensive use only: never use
