@@ -1,38 +1,54 @@
 # AI agent inventory based on Meta's "Agents Rule of Two"
-# A = untrusted_input   -> processes untrusted content (emails, web pages, tickets, external files)
+# A = untrusted_input   -> processes untrusted content (email, web, tickets, external files)
 # B = sensitive_access  -> accesses private data or sensitive systems (CRM, DB, secrets)
-# C = external_action   -> changes state or communicates externally (sends emails, calls APIs, deploys)
+# C = external_action   -> changes state or communicates externally (send email, APIs, deploy)
 #
-# Rule: within a single session, an agent should not have A, B and C at the same time.
-# If all three are needed, document the mitigations and require human confirmation.
+# Rule: within a session, an agent should not combine A, B and C.
+# If all three are truly required, document the mitigations and require human approval.
+#
+# Agent-to-agent handoff: free text written by an LLM that read untrusted input
+# (e.g. a summary of an external email) can carry injected instructions.
+# It is still untrusted input. An agent may be marked untrusted_input: false only
+# if it receives structured fields validated against a strict schema
+# (closed enums, IDs, fixed intents), never free text.
 
 agents:
   - name: email-triage
-    owner: team-sales            # who is responsible for the agent
-    untrusted_input: true        # reads incoming emails from anyone
+    owner: team-sales            # who is accountable for this agent
+    untrusted_input: true        # reads inbound email from anyone
     sensitive_access: true       # queries the CRM
     external_action: true        # can send messages
     mitigations:
       human_approval_for_irreversible: false
       egress_allowlist: false
-    notes: "Typical case that needs a redesign: separate reading from sending"
+    notes: "Typical 3-of-3 case to redesign: split reading from sending"
 
   - name: email-summarizer
     owner: team-sales
-    untrusted_input: true        # reads the emails
+    untrusted_input: true        # reads the email
     sensitive_access: false      # does NOT see the CRM
-    external_action: false       # only produces an internal summary
+    external_action: false       # only emits structured fields for the next agent
     mitigations:
       human_approval_for_irreversible: false
       egress_allowlist: true
-    notes: "First half of the split task: reads and summarizes"
+    notes: >-
+      First half of the split task: reads the email and extracts only
+      schema-validated fields (category enum, customer_id, intent).
+      Output failing schema validation is dropped, never forwarded.
 
   - name: crm-responder
     owner: team-sales
-    untrusted_input: false       # receives only the structured summary and the user's request
+    untrusted_input: false       # receives ONLY schema-validated structured fields
+                                 # (category enum, customer_id, intent), never free text
+                                 # from the summarizer. If it ever receives a free-text
+                                 # summary, set this to true.
     sensitive_access: true
     external_action: true
     mitigations:
       human_approval_for_irreversible: true
       egress_allowlist: true
-    notes: "Second half: takes action, but never sees raw external input"
+    notes: >-
+      Second half: acts, but never sees raw external input or LLM-written
+      free text derived from it. Handoff is limited to structured fields
+      validated against a strict schema; otherwise mark untrusted_input: true
+      and let the audit flag it.
