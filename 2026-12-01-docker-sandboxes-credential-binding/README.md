@@ -1,6 +1,6 @@
 # The VM held. The keys didn't.
 
-Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/la-vm-ha-retto-la-policy-no/)
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/la-vm-ha-retto-la-policy-no/) · [Instagram post](https://www.instagram.com/p/Dguee27m7xM/)
 
 ## Checking the Docker Sandboxes (sbx) version
 
