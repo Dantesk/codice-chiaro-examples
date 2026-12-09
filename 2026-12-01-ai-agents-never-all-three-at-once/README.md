@@ -1,6 +1,6 @@
 # 12 defenses bypassed. So what?
 
-Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/agenti-ai-mai-tutti-e-tre-insieme/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7534225739555065856/)
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/agenti-ai-mai-tutti-e-tre-insieme/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7534225739555065856/) · [Instagram post](https://www.instagram.com/p/DgvIojHGzjb/)
 
 ## Agent inventory based on the Rule of Two
 
