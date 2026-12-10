@@ -1,17 +1,30 @@
 # .github/dependabot.yml
-# Goal: avoid adopting a Python dependency right after it is published.
-# Many malicious packages are detected and quarantined
-# within a few hours or days: a waiting period reduces exposure.
+# Goal: do not adopt a freshly published Python dependency.
+# Many malicious packages are detected and quarantined within hours
+# or days: a waiting period reduces exposure.
+#
+# Note: cooldown applies to Dependabot version updates only,
+# not to Dependabot security updates or manual installs.
+#
+# IMPORTANT: the two blocks below are ALTERNATIVES.
+# Keep only the block for your package manager:
+#   - pip / pip-compile / pipenv / poetry -> "pip" block (active by default)
+#   - uv (pyproject.toml + uv.lock)       -> "uv" block (uncomment it and
+#                                            remove or comment out the pip block)
+# Dependabot needs a manifest or lockfile for every configured ecosystem:
+# a block that finds no files for its manager fails, and in a uv project
+# the pip block could propose updates without touching uv.lock.
 version: 2
 updates:
-  - package-ecosystem: "pip"        # also covers projects managed with requirements/pyproject
+  # OPTION A: projects managed with pip, pip-compile, pipenv or poetry
+  - package-ecosystem: "pip"        # covers pip, pip-compile, pipenv, poetry (NOT uv)
     directory: "/"                   # folder containing the dependency manifests
     schedule:
       interval: "weekly"
 
-    # Cooldown: Dependabot proposes a new version only N days
-    # after it was published. The agent-framework incident involved a patch
-    # release (1.26.0 -> 1.26.1): that is why patches have a waiting period too.
+    # Cooldown: Dependabot proposes a new version only N days after
+    # its release. The agent-framework case was a patch release
+    # (1.26.0 -> 1.26.1): that is why patches also have a waiting period.
     cooldown:
       default-days: 7
       semver-major-days: 14
@@ -23,7 +36,7 @@ updates:
       - dependency-name: "agent-framework"
         versions: ["1.26.1", "1.26.2"]
 
-    # Group updates to reduce noise during review.
+    # Group updates to reduce review noise.
     groups:
       python-deps:
         patterns:
@@ -31,4 +44,34 @@ updates:
 
     labels:
       - "dependencies"
+      # Create this label in the repository first: missing labels are ignored
       - "supply-chain-review"       # label for manual review
+
+  # OPTION B: projects managed with uv (uv.lock). uv has its own ecosystem value.
+  # To use it, uncomment this block and remove the pip block above.
+  # - package-ecosystem: "uv"
+  #   directory: "/"                 # folder containing pyproject.toml and uv.lock
+  #   schedule:
+  #     interval: "weekly"
+  #
+  #   # Same waiting period as the pip block.
+  #   cooldown:
+  #     default-days: 7
+  #     semver-major-days: 14
+  #     semver-minor-days: 7
+  #     semver-patch-days: 7
+  #
+  #   # Explicitly exclude the known compromised versions.
+  #   ignore:
+  #     - dependency-name: "agent-framework"
+  #       versions: ["1.26.1", "1.26.2"]
+  #
+  #   groups:
+  #     python-uv-deps:
+  #       patterns:
+  #         - "*"
+  #
+  #   labels:
+  #     - "dependencies"
+  #     # Create this label in the repository first: missing labels are ignored
+  #     - "supply-chain-review"
