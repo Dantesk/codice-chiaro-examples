@@ -8,9 +8,22 @@ Timeline (NIS2 Directive art. 23, as transposed in Italy):
   - incident notification: within 72 hours of becoming aware
   - final report: no later than one month after the incident notification
 
+The 24h and 72h deadlines are computed in UTC (elapsed time), so they stay
+correct when the interval crosses a daylight saving time change.
+
 This tool is a planning aid for runbooks and tabletop exercises. Always check
 the current guidance published by your national authority (in Italy: ACN /
 CSIRT Italia) for the authoritative procedure.
+
+Requirements:
+  - Python 3.9 or later (zoneinfo). The __future__ import below keeps
+    the 'datetime | None' annotation working on Python 3.9.
+  - Linux and macOS: no extra dependencies (system time zone data is used).
+  - Windows: there is no system IANA time zone database, so install it with
+    'pip install tzdata', otherwise ZoneInfo('Europe/Rome') raises
+    ZoneInfoNotFoundError.
+  - Timestamps with a trailing 'Z' (e.g. 2027-01-15T09:30Z) are accepted
+    only on Python 3.11+; on older versions use '+00:00' instead.
 
 Usage:
   python3 nis_incident_deadlines.py --aware 2027-01-15T09:30 --tz Europe/Rome
@@ -18,11 +31,13 @@ Usage:
       --notified 2027-01-17T16:00 --tz Europe/Rome --json
 """
 
+from __future__ import annotations
+
 import argparse
 import calendar
 import json
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
@@ -34,16 +49,23 @@ def add_one_month(dt: datetime) -> datetime:
     return dt.replace(year=year, month=month, day=day)
 
 
+def add_hours(dt: datetime, hours: int, tz: ZoneInfo) -> datetime:
+    """Add elapsed hours in UTC, then convert back to the local time zone."""
+    dt_utc = dt.astimezone(timezone.utc)
+    return (dt_utc + timedelta(hours=hours)).astimezone(tz)
+
+
 def parse_local(value: str, tz: ZoneInfo) -> datetime:
     dt = datetime.fromisoformat(value)
     return dt.replace(tzinfo=tz) if dt.tzinfo is None else dt.astimezone(tz)
 
 
-def compute_deadlines(aware: datetime, notified: datetime | None) -> dict:
-    early_warning = aware + timedelta(hours=24)
-    notification = aware + timedelta(hours=72)
+def compute_deadlines(aware: datetime, notified: datetime | None, tz: ZoneInfo) -> dict:
+    early_warning = add_hours(aware, 24, tz)
+    notification = add_hours(aware, 72, tz)
     # The final report is due one month after the notification is actually sent.
-    # If it has not been sent yet, use the 72h deadline as the worst case.
+    # If not sent yet, this is the latest possible due date: notifying earlier
+    # moves the final report deadline earlier too (recompute with --notified).
     final_basis = notified if notified else notification
     final_report = add_one_month(final_basis)
     return {
@@ -51,12 +73,16 @@ def compute_deadlines(aware: datetime, notified: datetime | None) -> dict:
         "early_warning_due": early_warning,
         "notification_due": notification,
         "final_report_due": final_report,
-        "final_report_basis": "actual notification" if notified else "72h deadline (worst case)",
+        "final_report_basis": (
+            "actual notification" if notified
+            else "72h deadline (latest possible date; recompute with --notified)"
+        ),
     }
 
 
 def format_remaining(due: datetime, now: datetime) -> str:
-    delta = due - now
+    # Compare in UTC so that DST offsets are taken into account.
+    delta = due.astimezone(timezone.utc) - now.astimezone(timezone.utc)
     if delta.total_seconds() < 0:
         return "OVERDUE"
     hours, remainder = divmod(int(delta.total_seconds()), 3600)
@@ -75,8 +101,15 @@ def main() -> int:
 
     try:
         tz = ZoneInfo(args.tz)
-    except ZoneInfoNotFoundError:
-        print(f"Unknown time zone: {args.tz}", file=sys.stderr)
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        # ZoneInfoNotFoundError: unknown key or no time zone data available
+        # (typical on Windows without the 'tzdata' package); ValueError:
+        # malformed key (e.g. absolute paths or '..'); OSError: key pointing
+        # to a directory such as 'Europe' on some platforms.
+        print(f"Unknown or invalid time zone: {args.tz}", file=sys.stderr)
+        if sys.platform.startswith("win"):
+            print("On Windows, install time zone data with: pip install tzdata",
+                  file=sys.stderr)
         return 2
 
     try:
@@ -86,11 +119,11 @@ def main() -> int:
         print(f"Invalid date: {exc}", file=sys.stderr)
         return 2
 
-    if notified and notified < aware:
+    if notified and notified.astimezone(timezone.utc) < aware.astimezone(timezone.utc):
         print("The notification time cannot be earlier than the awareness time.", file=sys.stderr)
         return 2
 
-    deadlines = compute_deadlines(aware, notified)
+    deadlines = compute_deadlines(aware, notified, tz)
 
     if args.json:
         print(json.dumps(
@@ -99,7 +132,7 @@ def main() -> int:
         ))
         return 0
 
-    now = datetime.now(tz)
+    now = datetime.now(timezone.utc)
     fmt = "%Y-%m-%d %H:%M %Z"
     print(f"Became aware:        {deadlines['aware_at'].strftime(fmt)}")
     for key, label in (("early_warning_due", "Early warning (24h)"),

@@ -8,6 +8,27 @@
 #   2. Flag systems that MAY fall under Annex III (high-risk) so that legal and
 #      compliance can review them well before the 2 December 2027 application date.
 #
+# Notes on roles:
+#   - The art. 50(2) marking obligation lies with the PROVIDER of the system,
+#     not with the deployer.
+#   - Building an AI system on top of a third-party model (e.g. via an API) and
+#     putting it into service under your own name likely makes YOU the provider
+#     of that system (art. 3(3)). In that case use role: provider and
+#     art_50_2_marking.applies: true. Check with your legal team.
+#   - Use role: deployer only for finished third-party systems that you use
+#     under your authority (e.g. a vendor's SaaS chatbot). Deployer entries
+#     must have a supplier field.
+#   - Placing on the market and putting into service are acts of the provider:
+#     use placed_on_market and/or put_into_service for role: provider, and
+#     in_use_since for role: deployer.
+#
+# Notes on the transitional period:
+#   - The art. 111(4) transitional period (marking required from 2 December 2026)
+#     covers only systems PLACED ON THE MARKET before 2 August 2026.
+#   - In-house systems that are only put into service (e.g. used internally,
+#     not offered to third parties) may not benefit from it: for in-house systems
+#     put into service, check with legal.
+#
 # This file is an engineering screening aid, NOT a legal classification.
 # Final classification follows art. 6 and the Commission guidelines.
 
@@ -26,26 +47,34 @@ annex_iii_areas:
   - migration_asylum_border_control
   - justice_democratic_processes
 
-# Allowed values
+# Allowed values. Each enum key matches the field path it constrains
+# (dots replaced by underscores).
 enums:
-  role: [provider, deployer]
-  marking_method: [c2pa_manifest, iptc_metadata, invisible_watermark, api_metadata, none]
-  screening_status: [not_candidate, needs_legal_review, high_risk_confirmed]
+  role: [provider, deployer]                      # field: role
+  art_50_2_marking_applies: [true, false, provider_obligation]   # field: art_50_2_marking.applies
+                                                  # provider_obligation = deployer, obligation upstream
+  art_50_2_marking_methods: [c2pa_manifest, iptc_metadata, invisible_watermark, api_metadata, none]   # field: art_50_2_marking.methods
+  annex_iii_screening_status: [not_candidate, needs_legal_review, high_risk_confirmed]   # field: annex_iii_screening.status
 
 systems:
-  - id: support-assistant
-    name: "Customer support assistant"
-    technical_owner: "team-support-eng"
+  - id: support-chatbot-saas
+    name: "SaaS support chatbot (vendor X)"
+    supplier: "<vendor-x>"                 # placeholder: third-party finished product
+    technical_owner: "it-vendor-management"  # internal owner of configuration and contract
     business_owner: "customer-care"
-    role: deployer
-    model: "<vendor>/<model-id>"           # placeholder
-    placed_on_market: "2025-03-01"
+    role: deployer                         # finished third-party system, used under our authority
+    model: "<vendor-x>/<product-name>"     # placeholder
+    in_use_since: "2025-03-01"
     generates_synthetic_content: true
     art_50_2_marking:
-      applies: true
+      applies: provider_obligation         # art. 50(2) is on vendor X as provider, not on us as deployer
       methods: [api_metadata]
-      verified_in_ci: false                # TODO: add an automated check
-      notes: "Text replies; confirm with the model provider which marking is applied upstream."
+      verified_in_ci: false                # TODO: add an automated check of vendor output
+      notes: >-
+        Verify upstream provider marking (text replies; confirm with vendor X which
+        marking is applied). If we had built this assistant ourselves on a third-party
+        model and put it into service under our name, we would likely be the provider:
+        switch to role: provider and applies: true after legal review.
     annex_iii_screening:
       candidate_areas: []
       profiles_natural_persons: false
@@ -55,39 +84,47 @@ systems:
     last_reviewed: "2026-12-04"
 
   - id: image-generator
-    name: "Marketing image generator"
+    name: "Image generator offered to customers"
     technical_owner: "team-creative-tools"
-    business_owner: "marketing"
-    role: provider
+    business_owner: "product"
+    role: provider                         # built on a third-party model, offered to customers under our name
     model: "<vendor>/<image-model-id>"     # placeholder
-    placed_on_market: "2026-05-10"         # before 2 August 2026
+    placed_on_market: "2026-05-10"         # before 2 August 2026: art. 111(4) transitional period applies
+    put_into_service: null                 # fill in for in-house systems that are only put into service
     generates_synthetic_content: true
     art_50_2_marking:
       applies: true
       methods: [c2pa_manifest, iptc_metadata]
       verified_in_ci: true                 # e.g. check_ai_marking.py in the release pipeline
-      notes: "Applies to all exported formats, including thumbnails."
+      notes: >-
+        Applies to all exported formats, including thumbnails. The art. 111(4)
+        transitional period covers only systems placed on the market; for in-house
+        systems put into service, check with legal.
     annex_iii_screening:
       candidate_areas: []
       profiles_natural_persons: false
       status: not_candidate
       rationale: "Creative content generation only."
-    data_categories: [brand_assets]
+    data_categories: [customer_prompts, generated_images]
     last_reviewed: "2026-12-04"
 
   - id: cv-ranking
-    name: "CV pre-screening and ranking"
-    technical_owner: "team-hr-platform"
+    name: "CV pre-screening and ranking (vendor Y)"
+    supplier: "<vendor-y>"                 # placeholder: finished third-party HR product, used under our authority
+    technical_owner: "team-hr-platform"    # internal owner of configuration and integration
     business_owner: "human-resources"
-    role: deployer
-    model: "<vendor>/<model-id>"           # placeholder
-    placed_on_market: "2026-01-20"
+    role: deployer                         # finished third-party HR product, used under our authority
+    model: "<vendor-y>/<product-name>"     # placeholder
+    in_use_since: "2026-01-20"
     generates_synthetic_content: false
     art_50_2_marking:
       applies: false
       methods: [none]
       verified_in_ci: false
-      notes: "Outputs are scores, not synthetic media."
+      notes: >-
+        Outputs are scores, not synthetic media. If we had built this ranking
+        system ourselves, we would likely be the provider: switch to role: provider
+        after legal review.
     annex_iii_screening:
       candidate_areas: [employment_workers_management]
       # Systems that profile natural persons are always considered high-risk
