@@ -1,6 +1,6 @@
 # December 2 and 31: engineering deadlines
 
-Track: **AI & security** · 2026-12-04 · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7534931400718966784/)
+Track: **AI & security** · 2026-12-04 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/2-e-31-dicembre-scadenze-di-ingegneria/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7534931400718966784/)
 
 ## CI check for machine-readable marking (art. 50(2))
 
