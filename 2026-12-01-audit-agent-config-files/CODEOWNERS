@@ -1,10 +1,14 @@
 # .github/CODEOWNERS
 # Files that agents read and execute automatically must be treated as code:
-# every change requires a review from the team listed.
+# every change requires a review from the team below.
 # Replace @your-org/agent-security-reviewers with a real team in your organization.
-# Remember to enable "Require review from Code Owners" in the branch protection / ruleset.
+# Remember to enable "Require review from Code Owners" in branch protection / rulesets.
+#
+# Pattern rules (same as .gitignore): a pattern without a slash, or with only a
+# trailing slash, matches in any folder; a slash at the start or in the middle
+# anchors it to the repository root, so nested paths need a leading "**/".
 
-# Instruction files (patterns without a leading slash = match in any folder)
+# Instruction files (match in any folder)
 AGENTS.md                         @your-org/agent-security-reviewers
 CLAUDE.md                         @your-org/agent-security-reviewers
 GEMINI.md                         @your-org/agent-security-reviewers
@@ -12,17 +16,19 @@ GEMINI.md                         @your-org/agent-security-reviewers
 .clinerules                       @your-org/agent-security-reviewers
 /.github/copilot-instructions.md  @your-org/agent-security-reviewers
 
-# Agent configuration folders (hooks, commands, rules)
-/.claude/                         @your-org/agent-security-reviewers
-/.cursor/                         @your-org/agent-security-reviewers
-/.gemini/                         @your-org/agent-security-reviewers
-/.codex/                          @your-org/agent-security-reviewers
+# Agent configuration folders (hooks, commands, rules), also when nested
+.claude/                          @your-org/agent-security-reviewers
+.cursor/                          @your-org/agent-security-reviewers
+.gemini/                          @your-org/agent-security-reviewers
+.codex/                           @your-org/agent-security-reviewers
 .aider.conf.yml                   @your-org/agent-security-reviewers
 
 # MCP servers and editor tasks: they start processes on the developer's machine
+# (VS Code can also declare MCP servers in settings.json under "mcp")
 .mcp.json                         @your-org/agent-security-reviewers
-/.vscode/mcp.json                 @your-org/agent-security-reviewers
-/.vscode/tasks.json               @your-org/agent-security-reviewers
+**/.vscode/mcp.json               @your-org/agent-security-reviewers
+**/.vscode/settings.json          @your-org/agent-security-reviewers
+**/.vscode/tasks.json             @your-org/agent-security-reviewers
 
 # Protect this file too, otherwise the rule can be bypassed by editing it
 /.github/CODEOWNERS               @your-org/agent-security-reviewers

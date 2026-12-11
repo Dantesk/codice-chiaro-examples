@@ -4,13 +4,13 @@ Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.git
 
 ## Audit agent configuration files before opening a repo
 
-A read-only Python script that lists agent instruction and configuration files (AGENTS.md, CLAUDE.md, .claude/, .cursor/, .gemini/, .mcp.json, VS Code tasks) and flags hooks, MCP servers, auto-run tasks and suspicious phrases. Run it on a freshly cloned repository before you open it with an agent: `python3 -I audit_agent_config.py /path/to/repo`. It never executes anything. It exits with code 1 when it finds items to review, so you can also use it in CI.
+A read-only Python script that lists agent instruction and configuration files (AGENTS.md, CLAUDE.md, .claude/, .cursor/, .gemini/, .codex/, .mcp.json, VS Code tasks). It flags hooks, MCP servers (including those in .codex/config.toml), folderOpen tasks, non-standard JSON and suspicious phrases like the ones Bitdefender reported. It also analyzes scripts launched by hooks if they are in the repository, even when they sit outside the agent folders. It flags two kinds of files for manual review: files it does not analyze (files of unknown type or with binary content, and files over 2 MB) and symlinks, which it never follows. Before analysis it resolves the given path to an absolute path, even when the path is '.', so it can tell that hook scripts are inside the repository. Keep the script outside the repo. Run it in isolated mode on a freshly cloned repository before you open the repository with an agent: `python3 -I ~/tools/audit_agent_config.py /path/to/repo` (Python 3.9+; TOML parsing needs 3.11+). The script executes nothing. It exits with 1 only when there are real findings and with 2 if the path is invalid, so you can use it in CI too.
 
 File: [`audit_agent_config.py`](./audit_agent_config.py)
 
-## CODEOWNERS: mandatory review for the files that instruct agents
+## CODEOWNERS: required review for files that instruct agents
 
-With CODEOWNERS, every change to agent instruction and configuration files requires approval from a designated group, just as it already does for sensitive code. Copy it to .github/CODEOWNERS, replace the placeholder team and enable "Require review from Code Owners" in the branch protection or ruleset for your main branch. To try it, open a PR that modifies AGENTS.md and check that the team is requested as a reviewer.
+With CODEOWNERS, any change to agent instruction or configuration files needs approval from a designated team, the same way sensitive code already does. The patterns also cover nested folders, such as Cursor rules in subfolders. They also cover the editor files that the audit script analyzes, including .vscode/settings.json, where VS Code can declare MCP servers. Copy the file to .github/CODEOWNERS, replace the placeholder team and enable "Require review from Code Owners" in the branch protection or ruleset for the main branch. To test it, open a PR that modifies AGENTS.md and check that the team is requested as a reviewer.
 
 File: [`CODEOWNERS`](./CODEOWNERS)
 
