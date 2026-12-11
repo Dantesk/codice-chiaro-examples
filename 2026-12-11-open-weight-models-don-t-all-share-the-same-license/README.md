@@ -1,6 +1,6 @@
 # Open-weight models don't all share the same license
 
-Track: **AI & security** · 2026-12-11
+Track: **AI & security** · 2026-12-11 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/open-weight-non-significa-stessa-licenza/)
 
 ## AI model registry (license, revision, origin, use)
 
