@@ -1,6 +1,6 @@
 # Your AGENTS.md Is Executable Code
 
-Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/il-tuo-agents-md-e-codice-eseguibile/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7533855146062196736/)
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/il-tuo-agents-md-e-codice-eseguibile/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7533855146062196736/) · [Instagram post](https://www.instagram.com/p/Dg0iz1rm-lo/)
 
 ## Audit agent configuration files before opening a repo
 
