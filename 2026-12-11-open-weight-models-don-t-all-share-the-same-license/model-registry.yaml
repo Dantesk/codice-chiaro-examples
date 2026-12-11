@@ -1,0 +1,108 @@
+# Internal AI model registry (example).
+# One entry per model AND pinned revision.
+# All values below are placeholders: replace SHAs, references and owners with your own.
+# Validate with: python audit_model_registry.py model-registry.yaml
+#
+# license.tier:
+#   permissive  -> OSI-approved permissive license (e.g. Apache-2.0, MIT)
+#   conditional -> permissive base with extra conditions (user/revenue thresholds, MaaS clauses)
+#   custom      -> custom restrictive license (naming, attribution, acceptable use policy, user caps)
+# deployment: local | hosted_api
+# use: internal | customer_facing | redistributed
+
+models:
+  - id: inkling-2-mini-coding-assistant
+    source: hf://thinkingmachines/Inkling-2-Mini
+    revision: "0123456789abcdef0123456789abcdef01234567"  # placeholder: pin the real commit SHA
+    license:
+      name: Apache-2.0
+      tier: permissive
+      license_file_reviewed: true
+    origin:
+      developer: Thinking Machines Lab
+      jurisdiction: US
+    deployment: local
+    weights_format: safetensors
+    use: internal
+    fine_tuned: false
+    data_classification: confidential
+    evaluation:
+      internal_eval_set: evals/coding-v1
+      behavior_tests_date: 2026-12-01  # bias, refusals, insecure code generation
+    owner: platform-team
+    last_review: 2026-12-01
+
+  - id: llama-4-support-assistant
+    source: hf://meta-llama/Llama-4-Scout-17B-16E-Instruct
+    revision: "89abcdef0123456789abcdef0123456789abcdef"  # placeholder
+    license:
+      name: Llama 4 Community License
+      tier: custom
+      license_file_reviewed: true
+    legal_review:
+      status: approved
+      reference: LEGAL-0000  # placeholder ticket
+    origin:
+      developer: Meta
+      jurisdiction: US
+    deployment: local
+    weights_format: safetensors
+    use: customer_facing
+    fine_tuned: true
+    ai_act:
+      provider_assessment: LEGAL-0001  # placeholder: assessment of AI Act provider status
+      article_50_checked: true
+    data_classification: internal
+    evaluation:
+      internal_eval_set: evals/support-v2
+      behavior_tests_date: 2026-11-20
+    owner: customer-support-eng
+    last_review: 2026-11-20
+
+  - id: kimi-k2-research-agent
+    source: hf://moonshotai/Kimi-K2-Instruct
+    revision: "fedcba9876543210fedcba9876543210fedcba98"  # placeholder
+    license:
+      name: Modified MIT (Kimi K2)
+      tier: conditional
+      license_file_reviewed: true
+    legal_review:
+      status: pending  # the audit will flag this entry until legal approves it
+      reference: LEGAL-0002
+    origin:
+      developer: Moonshot AI
+      jurisdiction: CN
+    deployment: local
+    weights_format: safetensors
+    use: internal
+    fine_tuned: false
+    data_classification: internal
+    evaluation:
+      internal_eval_set: evals/research-v1
+      behavior_tests_date: 2026-12-05
+    owner: ml-research
+    last_review: 2026-12-05
+
+  - id: example-hosted-llm-api
+    source: https://api.example-vendor.invalid/v1
+    revision: model-version-2026-11  # hosted APIs: record the vendor model version string
+    license:
+      name: Vendor Terms of Service
+      tier: custom
+      license_file_reviewed: true
+    legal_review:
+      status: approved
+      reference: LEGAL-0003
+    origin:
+      developer: ExampleVendor
+      jurisdiction: non-EU
+    deployment: hosted_api
+    hosting_region: SG  # ISO 3166-1 alpha-2 code of the processing region
+    privacy:
+      dpia_ref: DPIA-0000            # placeholder
+      transfer_mechanism: SCC        # e.g. adequacy decision, SCC
+    use: internal
+    fine_tuned: false
+    data_classification: public-only
+    owner: data-platform
+    last_review: 2026-12-01
