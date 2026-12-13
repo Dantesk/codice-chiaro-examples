@@ -1,6 +1,6 @@
 # Your Agents' Weak Spot? The Supply Chain
 
-Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/il-punto-debole-dei-tuoi-agenti-la-supply-chain/)
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/il-punto-debole-dei-tuoi-agenti-la-supply-chain/) · [Instagram post](https://www.instagram.com/p/Dg4pmDYj7Sq/)
 
 ## Auditing agent-framework and .pth files in a Python environment
 
