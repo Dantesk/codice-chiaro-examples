@@ -1,26 +1,35 @@
-// .claude/settings.json (commented example: remove the comments before use)
+// .claude/settings.json (commented example: remove comments before use)
 // Goal: no implicit approvals, no secrets readable by the agent.
 {
   "permissions": {
     // Explicit mode: the agent asks for confirmation for actions not in the allowlist.
-    // Setting it prevents the session from starting in auto mode on providers where that is the default.
+    // In the terminal, setting it prevents interactive sessions from starting
+    // in auto mode, which is the default where the model supports it.
+    // Note: in VS Code set claudeCode.initialPermissionMode to "default" in the
+    // extension's user settings (it takes precedence over the last mode you
+    // chose and over ~/.claude/settings.json).
     "defaultMode": "default",
 
-    // Minimal allowlist: only read-only commands and the project's tests.
+    // Minimal allowlist: read-only commands and project tests only.
+    // Bash rules use the documented space-before-'*' form
+    // (':*' is only an equivalent trailing suffix).
     "allow": [
       "Bash(git status)",
-      "Bash(git diff:*)",
-      "Bash(npm test:*)"
+      "Bash(git diff *)",
+      "Bash(npm test *)"
     ],
 
     // Always ask for confirmation for network or publishing operations.
     "ask": [
-      "Bash(curl:*)",
-      "Bash(git push:*)",
+      "Bash(curl *)",
+      "Bash(git push *)",
       "WebFetch"
     ],
 
     // Read access denied to files and folders containing secrets.
+    // Note: these rules cover the built-in file tools and recognized shell
+    // commands like cat, but not scripts or commands that read files
+    // indirectly (e.g. grep -r): use a sandbox or a secret manager for those.
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
