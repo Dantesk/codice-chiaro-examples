@@ -1,6 +1,6 @@
 # The Launch Chart Is Not an Evaluation
 
-Track: **AI & security** · 2026-12-11
+Track: **AI & security** · 2026-12-11 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/il-grafico-di-lancio-non-e-una-valutazione/)
 
 ## Internal evaluation runner: quality, tokens, latency and cost per task
 
