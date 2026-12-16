@@ -1,0 +1,30 @@
+# User-level uv configuration with a dependency cooldown.
+#
+# Location:
+#   macOS / Linux: ~/.config/uv/uv.toml
+#   Windows:       %APPDATA%\uv\uv.toml
+#
+# uv "tool" commands (uvx, uv tool run, uv tool install) ignore project-level
+# configuration and read only user-level and system-level files, so this is
+# where a cooldown for uvx-launched MCP servers must live.
+
+# Relative durations in exclude-newer were added in uv 0.9.17.
+# Fail fast on older uv versions instead of silently ignoring the cooldown.
+required-version = ">=0.9.17"
+
+# Only consider distributions uploaded at least 7 days ago.
+# The cutoff is compared with the upload time of each individual file.
+# A malicious release that is detected and quarantined within days
+# (zotero-mcp-server 0.18.1 was quarantined about 4 hours after upload)
+# never becomes a resolution candidate.
+exclude-newer = "7 days"
+
+# Per-package overrides. Use sparingly and document why.
+# Example: exempt an internal package you publish and review yourself,
+# or allow an urgent security fix after manual review.
+# exclude-newer-package = { "my-internal-tool" = false }
+
+# A cooldown is not a substitute for pinning. In MCP client configs, still
+# launch servers with an exact version, for example:
+#   "command": "uvx",
+#   "args": ["--from", "zotero-mcp-server==0.18.0", "<entrypoint>", "<subcommand>"]

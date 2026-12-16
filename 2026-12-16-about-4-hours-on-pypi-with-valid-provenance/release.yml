@@ -1,0 +1,118 @@
+# .github/workflows/release.yml
+#
+# Hardened release workflow for PyPI Trusted Publishing.
+#
+# Required repository settings (outside this file):
+#   1. Settings > Environments > "pypi":
+#        - Required reviewers: at least one person other than whoever pushes tags
+#        - Enable "Prevent self-review"
+#        - Deployment branches and tags: only tags matching "v*"
+#   2. Settings > Rules > Rulesets: restrict who can create/update/delete "v*" tags
+#      and require signed commits on main.
+#   3. On PyPI, configure the Trusted Publisher with this workflow file name
+#      AND the environment name "pypi", so publishing without approval fails.
+#
+# Note: provenance attestations prove where a package was built, not that its
+# source is trustworthy. The checks and the human approval below cover that gap.
+#
+# Pin every third-party action to a full commit SHA in production
+# (tags are shown here for readability).
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  verify-tag:
+    name: Verify tagged commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tagged commit must be on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points to a commit that is not on main"
+            exit 1
+          fi
+
+      - name: Tagged commit must have a verified signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          verified=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}" \
+            --jq '.commit.verification.verified')
+          if [ "$verified" != "true" ]; then
+            echo "::error::Commit $GITHUB_SHA has no verified signature"
+            exit 1
+          fi
+
+      - name: Block new binary files since the previous release
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2>/dev/null || true)
+          if [ -z "$prev" ]; then
+            echo "No previous tag found, skipping binary diff"
+            exit 0
+          fi
+          # git diff --numstat prints "-<TAB>-" for binary files.
+          binaries=$(git diff --numstat --diff-filter=A "$prev" "$GITHUB_SHA" | awk -F'\t' '$1=="-" && $2=="-" {print $3}')
+          if [ -n "$binaries" ]; then
+            echo "::error::New binary files since $prev require manual review:"
+            echo "$binaries"
+            exit 1
+          fi
+          echo "No new binary files since $prev"
+
+  build:
+    name: Build distributions
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI (requires approval)
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/YOUR_PACKAGE_NAME
+    permissions:
+      id-token: write  # OIDC token for Trusted Publishing, no long-lived API token
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
