@@ -1,6 +1,6 @@
 # About 4 hours on PyPI, with valid provenance
 
-Track: **AI & security** · 2026-12-16 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/quasi-4-ore-su-pypi-con-provenance-valida/) · [Instagram post](https://www.instagram.com/p/DhBLSVXFDZV/)
+Track: **AI & security** · 2026-12-16 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/quasi-4-ore-su-pypi-con-provenance-valida/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7539024439418703872/) · [Instagram post](https://www.instagram.com/p/DhBLSVXFDZV/)
 
 ## Audit MCP configurations: unpinned servers and plaintext secrets
 
