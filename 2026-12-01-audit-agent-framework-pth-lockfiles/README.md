@@ -1,6 +1,6 @@
 # A .pth file that steals credentials
 
-Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/un-file-pth-che-ruba-credenziali/)
+Track: **AI & security** · 2026-12-01 · [Read the article](https://dantesk.github.io/codice-chiaro/en/p/un-file-pth-che-ruba-credenziali/) · [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:share:7538921467208712192/)
 
 ## Audit .pth files and lockfiles for agent-framework 1.26.1/1.26.2
 
