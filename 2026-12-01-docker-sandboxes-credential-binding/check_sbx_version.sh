@@ -29,9 +29,18 @@ normalize_version() {
   printf '%s' "$1" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true
 }
 
-# Return 0 if $1 >= $2 (simple semver comparison with sort -V)
+# Return 0 if $1 >= $2. Compares X, Y and Z as numbers, in Bash only: "sort -V"
+# is missing on some systems, and there an affected version would look safe.
 version_ge() {
-  [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$2" ]
+  local i a b
+  IFS=. read -r -a a <<< "$1"
+  IFS=. read -r -a b <<< "$2"
+  for i in 0 1 2; do
+    if (( 10#${a[i]} != 10#${b[i]} )); then
+      (( 10#${a[i]} > 10#${b[i]} ))
+      return
+    fi
+  done
 }
 
 if [ "${1:-}" != "" ]; then

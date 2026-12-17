@@ -33,6 +33,11 @@ def load(path):
         if key not in data:
             print(f"{path} is not an eval_runner.py result file (missing '{key}')", file=sys.stderr)
             sys.exit(2)
+    # Without this check a missing value would end in a KeyError, whose exit code (1) means "regression".
+    for key in ("pass_rate", "runs"):
+        if key not in data["summary"]:
+            print(f"{path}: incomplete summary (missing '{key}')", file=sys.stderr)
+            sys.exit(2)
     return data
 
 
@@ -93,7 +98,7 @@ def main():
     regressions = []
 
     quality_drop = bs["pass_rate"] - cs["pass_rate"]
-    if quality_drop > args.max_quality_drop:
+    if quality_drop > args.max_quality_drop + 1e-9:  # 0.9 - 0.88 is slightly more than 0.02
         regressions.append(f"pass rate dropped by {quality_drop * 100:.1f} points")
 
     token_change = rel_change(bs.get("output_tokens_mean_per_run"), cs.get("output_tokens_mean_per_run"))

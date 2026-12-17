@@ -149,7 +149,9 @@ def check_structure(path: Path, data, findings):
     if "hooks" in data:
         events = list(data["hooks"].keys()) if isinstance(data["hooks"], dict) else ["?"]
         findings.append((path, f"defines hooks: {', '.join(map(str, events))} -> read every command"))
-    report_mcp_servers(path, data.get("mcpServers") or data.get("servers") or {}, findings)
+    # Read BOTH keys: a harmless "mcpServers" must not hide the entries under "servers".
+    for key in ("mcpServers", "servers"):
+        report_mcp_servers(path, data.get(key), findings)
     # VS Code can also declare MCP servers in settings.json under "mcp": {"servers": ...}
     mcp = data.get("mcp")
     if isinstance(mcp, dict):

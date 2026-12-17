@@ -11,6 +11,7 @@
 # Instruction files (match in any folder)
 AGENTS.md                         @your-org/agent-security-reviewers
 CLAUDE.md                         @your-org/agent-security-reviewers
+CLAUDE.local.md                   @your-org/agent-security-reviewers
 GEMINI.md                         @your-org/agent-security-reviewers
 .cursorrules                      @your-org/agent-security-reviewers
 .clinerules                       @your-org/agent-security-reviewers

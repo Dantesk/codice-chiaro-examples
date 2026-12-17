@@ -28,12 +28,17 @@ Notes:
   - Raw outputs are NOT stored unless --save-outputs is given (they may
     contain sensitive data from your test cases).
 
+Exit codes: 0 = at least one request succeeded, 1 = every request failed or
+invalid input, 2 = invalid arguments. Failed checks do not change the exit code:
+compare_runs.py is the gate.
+
 Only the Python standard library is required (Python 3.8+).
 """
 
 import argparse
 import datetime
 import hashlib
+import http.client
 import json
 import math
 import os
@@ -62,6 +67,10 @@ def load_cases(path):
                 sys.exit(f"Line {lineno}: each case needs 'id' and 'prompt'")
             if case["id"] in seen_ids:
                 sys.exit(f"Line {lineno}: duplicate case id {case['id']!r}")
+            try:
+                re.compile(case.get("checks", {}).get("regex") or "")
+            except re.error as exc:  # found now, not after paying for half of the runs
+                sys.exit(f"Line {lineno}: invalid regex: {exc}")
             seen_ids.add(case["id"])
             cases.append(case)
     if not cases:
@@ -107,6 +116,8 @@ def call_model(base_url, api_key, model, messages, args):
 
     choice = payload["choices"][0]
     text = (choice.get("message") or {}).get("content") or ""
+    if not isinstance(text, str):
+        raise TypeError(f"unsupported content type: {type(text).__name__}")
     usage = payload.get("usage") or {}
     usage_reported = "completion_tokens" in usage
     in_tokens = int(usage.get("prompt_tokens") or 0)
@@ -239,7 +250,8 @@ def main():
                 text, tin, tout, latency, usage_reported = call_model(
                     base_url, api_key, args.model, messages, args
                 )
-            except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            except (OSError, http.client.HTTPException, ValueError, KeyError,
+                    IndexError, TypeError, AttributeError) as exc:
                 record.update({
                     "status": "error", "passed": False, "failures": [],
                     "error": f"{type(exc).__name__}: {str(exc)[:200]}",
@@ -269,7 +281,8 @@ def main():
               file=sys.stderr)
 
     summary, per_case = summarize(records)
-    if records and summary["errors"] == len(records):
+    all_failed = summary["errors"] == len(records)
+    if all_failed:
         print("WARNING: every request failed. If the API returned HTTP 400, check --temperature "
               "and --max-tokens-field for this model.", file=sys.stderr)
 
@@ -300,6 +313,7 @@ def main():
     for key, value in summary.items():
         print(f"{key:28} {value}")
     print(f"\nResults written to {out_path}")
+    sys.exit(1 if all_failed else 0)
 
 
 if __name__ == "__main__":
