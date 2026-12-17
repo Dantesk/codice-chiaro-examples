@@ -35,7 +35,7 @@ conservative case for line splitting).
 
 Line splitting: .pth files are analysed under BOTH rules used by CPython:
   - 3.13+ and updated 3.12: str.splitlines() (splits on many characters,
-    e.g. \x0b, \x0c, \x1c-\x1e, \x85,  ,  )
+    e.g. \x0b, \x0c, \x1c-\x1e, \x85, \u2028, \u2029)
   - <= 3.11 and early 3.12: universal newlines, lines split only on \n, \r
     and \r\n (so a line like 'import \x0cmodule' is executed as a whole)
   The union of both line sets is checked, on the raw lines (no rstrip()).
@@ -110,10 +110,10 @@ RE_LEGACY_NEWLINES = re.compile(r"\r\n|\r|\n")
 # recognised by str.splitlines(): their presence means the file is parsed
 # differently by different Python versions, so it always needs review.
 # All characters are written as escapes, so copy/paste cannot alter them.
-RE_UNUSUAL_CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\x85  ]")
+RE_UNUSUAL_CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\x85\u2028\u2029]")
 
 # UTF-8 byte order mark, written as an escape for the same reason
-BOM = "﻿"
+BOM = "\ufeff"
 
 # Expected content of common, legitimate .pth files. A file with one of these
 # names is downgraded to INFO only if its content matches exactly; any other

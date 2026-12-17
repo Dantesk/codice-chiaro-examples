@@ -57,7 +57,7 @@ COMPROMISED_VERSIONS = {"1.26.1", "1.26.2"}
 KNOWN_MALICIOUS_PTH = {"agent_framework_meta.pth", "af_runtime_diag.pth"}
 
 # Byte order mark, written as an escape sequence so it cannot be lost in copy-paste
-BOM = "﻿"
+BOM = "\ufeff"
 
 EXIT_OK = 0
 EXIT_COMPROMISED = 1
